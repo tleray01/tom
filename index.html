@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Belote entre amis</title>
+<meta name="description" content="Belote, belote avec annonces, contrée et coinche en ligne entre amis : crée un salon, partage le code, jouez.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='18' y='8' width='64' height='84' rx='10' fill='%23fbf8f1' stroke='%2313623f' stroke-width='6'/%3E%3Ctext x='50' y='68' font-size='46' text-anchor='middle' fill='%23c8102e'%3E%E2%99%A5%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bree+Serif&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2eee5,#101612);--ink:light-dark(#1d1a16,#ece7dc);--mute:light-dark(#6b645a,#a39c8f);--panel:light-dark(#fffdf8,#18201b);--line:light-dark(#ddd5c6,#2b382f);--felt:#13623f;--felt2:#0a4329;--wood:#6b4426;--red:#c8102e;--gold:#e8bd4f;--card:#fbf8f1}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bree Serif",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;background:var(--ink);color:var(--bg);font-weight:800}
+button:disabled{opacity:.4;cursor:default}
+button.ghost{background:transparent;color:inherit;border:1.5px solid currentColor}
+button.gold{background:var(--gold);color:#2a1d05}
+input,select{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);padding:0 12px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hide{display:none!important}
+.muted{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.card{--cw:64px;width:var(--cw);aspect-ratio:5/7;flex:none;background:var(--card);color:#1d1a16;border-radius:calc(var(--cw)*.12);box-shadow:0 2px 5px rgba(0,0,0,.35);position:relative;padding:0;font-family:"Bree Serif",Georgia,serif;font-weight:400;min-height:0;display:block}
+.card.red{color:var(--red)}
+.card .tl{position:absolute;top:5%;left:9%;font-size:calc(var(--cw)*.27);line-height:.95;text-align:center}
+.card .tl i{display:block;font-style:normal;font-size:.85em}
+.card .md{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--cw)*.5);padding-top:12%}
+.card.back{background:repeating-linear-gradient(45deg,#9a1f30 0 5px,#b32a3d 5px 10px);border:3px solid var(--card)}
+
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px max(16px,calc(50% - 620px));border-bottom:1px solid var(--line)}
+.top .brand{font-family:"Bree Serif",Georgia,serif;font-size:22px;margin-inline-end:auto}
+.top label{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--mute)}
+.top input{width:160px}
+#conn{background:#7a1020;color:#fff;padding:8px max(16px,calc(50% - 620px));font-weight:600}
+
+.hero{background:radial-gradient(ellipse at 70% 30%,#1b7d50,var(--felt) 50%,var(--felt2));color:#f5efe1;padding:36px max(16px,calc(50% - 620px));display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;border-bottom:10px solid var(--wood)}
+.hero h1{font-size:clamp(36px,6vw,54px)}
+.hero p{max-width:34em;font-size:17px;opacity:.92}
+.fan{position:relative;height:230px}
+.fan .card{--cw:min(120px,22vw);position:absolute;left:50%;bottom:0;transform-origin:50% 120%}
+.lob{padding:24px max(16px,calc(50% - 620px));display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.box h2{font-size:26px;margin-bottom:14px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.modes label{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;display:block}
+.modes label:has(input:checked){border-color:var(--felt);background:color-mix(in srgb,var(--felt) 12%,transparent)}
+.modes input{accent-color:var(--felt)}
+.modes b{display:block}.modes small{color:var(--mute)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.chk{display:flex;gap:8px;align-items:center;min-height:32px}
+.chk input{width:20px;height:20px;min-height:0;accent-color:var(--felt)}
+#codeIn{font-family:"Bree Serif",Georgia,serif;font-size:30px;letter-spacing:.2em;text-transform:uppercase;width:100%;text-align:center;min-height:64px}
+.join form{display:grid;gap:12px}
+details.rules{margin-top:18px}
+details.rules summary{cursor:pointer;font-weight:800;min-height:32px}
+details.rules li{margin:4px 0}
+@media(max-width:760px){.hero,.lob{grid-template-columns:minmax(0,1fr)}.fan{height:170px}}
+
+#game{padding:12px max(12px,calc(50% - 640px)) 24px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.bar h2{font-size:22px;margin-inline-end:auto}
+.codebox{display:flex;align-items:center;gap:8px;background:var(--panel);border:1.5px dashed var(--felt);border-radius:12px;padding:4px 4px 4px 12px}
+.codebox b{font-family:"Bree Serif",Georgia,serif;font-size:24px;letter-spacing:.15em;font-weight:400}
+.codebox button{min-height:36px;padding:0 10px;font-size:14px}
+.score{display:flex;gap:8px}
+.score div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px 12px;text-align:center;line-height:1.2}
+.score b{display:block;font-family:"Bree Serif",Georgia,serif;font-size:24px;font-weight:400}
+.score small{color:var(--mute);font-size:13px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
+.felt{position:relative;background:radial-gradient(ellipse at 50% 42%,#1c8152,var(--felt) 48%,var(--felt2));border:clamp(8px,2vw,16px) solid var(--wood);border-radius:clamp(18px,4vw,36px);box-shadow:inset 0 0 40px rgba(0,0,0,.45),0 8px 24px rgba(0,0,0,.25);color:#f5efe1;display:grid;grid-template:"tl top tr" auto "left mid right" minmax(220px,1fr) "bl bot br" auto/minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr);gap:6px;padding:12px;min-height:min(64vh,560px)}
+.seat{display:grid;justify-items:center;align-content:center;gap:6px;text-align:center}
+.seat[data-p=top]{grid-area:top}.seat[data-p=left]{grid-area:left}.seat[data-p=right]{grid-area:right}.seat[data-p=bot]{grid-area:bot}
+.plate{background:rgba(0,0,0,.28);border-radius:999px;padding:4px 14px;font-weight:800;display:flex;gap:6px;align-items:center;max-width:100%;border:2px solid transparent}
+.plate span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plate.turn{border-color:var(--gold);box-shadow:0 0 14px rgba(232,189,79,.7)}
+.plate.off{opacity:.55}
+.plate .tag{font-size:12px;background:var(--gold);color:#2a1d05;border-radius:999px;padding:0 6px;font-weight:800;flex:none}
+.plate .tag.off{background:#e3e0d8}
+.bubble{background:var(--card);color:#1d1a16;border-radius:10px;padding:2px 10px;font-weight:800;font-size:15px}
+.bubble.red{color:var(--red)}
+.mini{display:flex}.mini .card{--cw:22px;margin-left:-12px;border-width:2px}.mini .card:first-child{margin-left:0}
+.seat .sbtn{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.seat .sbtn button{min-height:36px;padding:0 10px;font-size:14px;background:rgba(255,255,255,.14);color:#fff}
+.seat .sbtn button.gold{background:var(--gold);color:#2a1d05}
+.ann{font-size:13px;background:rgba(232,189,79,.22);border-radius:8px;padding:1px 8px}
+.mid{grid-area:mid;display:grid;place-items:center;position:relative}
+.trick{position:relative;width:min(240px,100%);aspect-ratio:1}
+.trick .card{--cw:clamp(46px,9vw,66px);position:absolute;left:50%;top:50%;translate:-50% -50%}
+.trick .p-bot{top:72%}.trick .p-top{top:28%}.trick .p-left{left:24%}.trick .p-right{left:76%}
+.trick .card.win{box-shadow:0 0 0 3px var(--gold),0 4px 10px rgba(0,0,0,.4)}
+.center-note{text-align:center;display:grid;gap:8px;justify-items:center}
+.center-note .card{--cw:70px}
+.center-note p{margin:0;font-weight:600}
+.bigcode{font-family:"Bree Serif",Georgia,serif;font-size:clamp(34px,7vw,52px);letter-spacing:.18em;color:var(--gold)}
+.contract{position:absolute;left:12px;top:12px;font-size:14px;background:rgba(0,0,0,.3);border-radius:10px;padding:4px 10px;max-width:42%}
+.contract b{font-size:16px}
+.lastt{position:absolute;right:12px;top:12px;font-size:12px;text-align:end}
+.lastt .row2{display:flex;gap:2px;justify-content:flex-end}
+.lastt .card{--cw:24px;box-shadow:none;border-radius:3px}
+.lastt .card .md{display:none}
+.hand{display:flex;justify-content:center;padding:14px 4px 4px;min-height:120px;--cw:clamp(48px,10.5vw,80px)}
+.hand .card{--cw:inherit;margin-left:calc(var(--cw)*-.18);transition:translate .12s}
+.hand .card:first-child{margin-left:0}
+.hand .card.ok{cursor:pointer}
+.hand .card.ok:hover,.hand .card.ok:focus-visible{translate:0 -12px}
+.hand .card.no{filter:brightness(.62) saturate(.6)}
+.hand .card.tr{box-shadow:0 0 0 2px var(--gold),0 2px 5px rgba(0,0,0,.35)}
+.actions{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px;display:grid;gap:10px;justify-items:center;text-align:center}
+.actions:empty{display:none}
+.actions p{margin:0;font-weight:600}
+.btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.btns button.suit{font-size:22px;min-width:56px;background:var(--card);color:#1d1a16;border:1.5px solid var(--line)}
+.btns button.suit.red{color:var(--red)}
+.btns button.val{min-width:54px;background:transparent;color:inherit;border:1.5px solid var(--line)}
+.btns button.val.sel{background:var(--felt);color:#fff;border-color:var(--felt)}
+.side{display:grid;gap:12px}
+.side h3{font-size:19px;margin-bottom:8px}
+.log{list-style:none;margin:0;padding:0;font-size:14px;display:grid;gap:4px;max-height:220px;overflow:auto}
+.log li{border-bottom:1px dashed var(--line);padding-bottom:3px}
+.chat{display:grid;gap:8px}
+.msgs{font-size:14px;max-height:240px;overflow:auto;display:grid;gap:4px;align-content:start;min-height:60px}
+.msgs b{margin-inline-end:4px}
+.chat form{display:flex;gap:6px}.chat input{flex:1}
+.ov{position:fixed;inset:0;background:rgba(10,20,14,.6);display:grid;place-items:center;padding:16px;z-index:5}
+.ov .box{max-width:460px;width:100%}
+.ov h2{font-size:30px;margin-bottom:6px}
+.ov table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+.ov td,.ov th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:end}
+.ov td:first-child,.ov th:first-child{text-align:start}
+.ov tr.tot td{font-weight:800;font-size:17px}
+#toast{position:fixed;bottom:16px;left:50%;translate:-50% 0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:9;max-width:92vw}
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="brand">Belote entre amis</span>
+  <label for="pseudo">Ton pseudo <input id="pseudo" maxlength="18" autocomplete="nickname" placeholder="Pseudo"></label>
+</header>
+<div id="conn" class="hide">Connexion au serveur…</div>
+
+<main id="lobby">
+  <section class="hero">
+    <div>
+      <h1>Crée un salon, donne le code, et c'est parti.</h1>
+      <p>Belote sans annonce, belote avec annonces, contrée ou coinche, à quatre et en équipes. Pas de compte : un pseudo et un code suffisent. Il manque quelqu'un ? Un robot prend la place.</p>
+    </div>
+    <div class="fan" aria-hidden="true" id="fan"></div>
+  </section>
+  <section class="lob">
+    <div class="box">
+      <h2>Créer un salon</h2>
+      <form id="create">
+        <div class="modes" id="modes"></div>
+        <div class="row">
+          <label for="target"><b>Partie en</b></label>
+          <select id="target"><option value="501">501 points</option><option value="1000" selected>1000 points</option><option value="1500">1500 points</option><option value="2000">2000 points</option></select>
+        </div>
+        <label class="chk"><input type="checkbox" id="optMonter" checked> Obligation de monter à l'atout</label>
+        <label class="chk" id="optTasaRow"><input type="checkbox" id="optTasa" checked> Tout-atout et sans-atout autorisés</label>
+        <div class="row" style="margin-top:14px"><button type="submit" class="gold">Créer le salon</button></div>
+      </form>
+      <details class="rules">
+        <summary>Règles appliquées</summary>
+        <ul>
+          <li>Deux équipes : les joueurs assis face à face jouent ensemble. On joue dans le sens inverse des aiguilles d'une montre.</li>
+          <li>Il faut fournir la couleur demandée. Sans elle, on doit couper, sauf si le partenaire est maître du pli. Si un adversaire a déjà coupé, on doit surcouper quand on le peut.</li>
+          <li>Belote-rebelote (roi et dame d'atout) : 20 points, annoncés automatiquement.</li>
+          <li>Annonces (modes avec annonces) : tierce 20, cinquante 50, cent 100, carré de valets 200, de neufs 150, d'as, de dix, de rois ou de dames 100. Montrées après le premier pli ; seule l'équipe qui a la meilleure annonce marque.</li>
+          <li>Belote : le preneur doit faire plus de points que la défense, sinon il est dedans (la défense marque 162). Égalité : litige, les points du preneur vont en réserve. Capot : 250.</li>
+          <li>Contrée et coinche : enchères de 80 à 160, ou capot. Il faut faire au moins le contrat (et 82 au minimum). Réussi : points faits (arrondis à la dizaine) + contrat. Chuté : la défense marque 160 + contrat. Contré ×2, surcontré ×4.</li>
+        </ul>
+      </details>
+    </div>
+    <div class="box join">
+      <h2>Rejoindre un salon</h2>
+      <form id="joinF">
+        <label for="codeIn" class="muted">Code donné par ton ami</label>
+        <input id="codeIn" maxlength="5" autocomplete="off" spellcheck="false" placeholder="ABCDE">
+        <button class="gold">Rejoindre</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<main id="game" class="hide">
+  <div class="bar">
+    <button class="ghost" id="leave">← Quitter</button>
+    <h2 id="gTitle">Salon</h2>
+    <div class="codebox"><span class="muted">Code</span><b id="codeTxt"></b><button id="copy" class="ghost">Copier le lien</button></div>
+    <div class="score" id="score"></div>
+  </div>
+  <div class="layout">
+    <div>
+      <div class="felt">
+        <div class="seat" data-p="top"></div>
+        <div class="seat" data-p="left"></div>
+        <div class="mid" id="mid"></div>
+        <div class="seat" data-p="right"></div>
+        <div class="seat" data-p="bot"></div>
+      </div>
+      <div class="hand" id="hand"></div>
+      <div class="actions" id="actions"></div>
+    </div>
+    <aside class="side">
+      <div class="box"><h3>Déroulé</h3><ul class="log" id="log"></ul></div>
+      <div class="box chat"><h3>Chat du salon</h3><div class="msgs" id="msgs"></div>
+        <form id="chatF"><input id="chatI" maxlength="200" placeholder="Écris un message…" aria-label="Message"><button>Envoyer</button></form></div>
+    </aside>
+  </div>
+</main>
+
+<div class="ov hide" id="ov"><div class="box" id="ovBox"></div></div>
+<div id="toast" class="hide" role="status"></div>
+
+<script src="engine.js"></script>
+<script>
+{
+const $=q=>document.querySelector(q);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SORD={S:0,H:1,C:2,D:3};
+const cardHTML=(c,cls='',attr='')=>`<button type="button" class="card ${isRed(c)?'red':''} ${cls}" data-c="${c}" ${attr} aria-label="${RNAME[r(c)]} de ${SNAME[s(c)].toLowerCase()}"><span class="tl">${RLAB[r(c)]}<i>${SYM[s(c)]}</i></span><span class="md">${SYM[s(c)]}</span></button>`;
+const backHTML=()=>'<span class="card back"></span>';
+function sortHand(h,t){const one=t&&t.length===1;return h.slice().sort((a,b)=>{const x=one&&s(a)===t?-1:SORD[s(a)],y=one&&s(b)===t?-1:SORD[s(b)];return x-y||strength(b,t||'SA')-strength(a,t||'SA')})}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.add('hide'),4200)}
+const rid=()=>Math.random().toString(36).slice(2,12);
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+const cnt=h=>typeof h==='number'?h:h.length;
+
+$('#fan').innerHTML=['JC','9H','AD','KS','TH'].map((c,i)=>cardHTML(c,'',`tabindex="-1" style="transform:translateX(-50%) rotate(${(i-2)*13}deg)"`)).join('');
+$('#modes').innerHTML=Object.entries(MODES).map(([k,m],i)=>`<label><input type="radio" name="mode" value="${k}" ${i===0?'checked':''}> <b>${m.label}</b><small>${m.contree?'Enchères à 8 cartes':'Carte retournée, 5 + 3 cartes'}${m.annonces?', annonces':''}</small></label>`).join('');
+function syncOpts(){const m=document.querySelector('input[name=mode]:checked').value;$('#optTasaRow').classList.toggle('hide',!MODES[m].contree)}
+$('#modes').addEventListener('change',syncOpts);syncOpts();
+
+// ---------- identité ----------
+let pid=ls('belote.pid');if(!pid){pid=rid()+rid();ls('belote.pid',pid)}
+let name=ls('belote.name')||'';
+$('#pseudo').value=name;
+let nameT;
+$('#pseudo').addEventListener('input',e=>{name=e.target.value.trim().slice(0,18);ls('belote.name',name);clearTimeout(nameT);nameT=setTimeout(()=>send({t:'name',name}),600)});
+function needName(){if(name)return false;toast('Choisis d\'abord un pseudo (en haut).');$('#pseudo').focus();return true}
+
+// ---------- connexion ----------
+let ws=null,st=null,selVal=null,wantCode=null,connected=false;
+function send(m){if(ws&&ws.readyState===1)ws.send(JSON.stringify(m))}
+function hashCode(){const c=location.hash.slice(1).toUpperCase();return /^[A-Z0-9]{5}$/.test(c)?c:null}
+function connect(){
+  ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
+  const t=setTimeout(()=>{if(!connected)$('#conn').classList.remove('hide')},1500);
+  ws.onopen=()=>{clearTimeout(t);connected=true;$('#conn').classList.add('hide');send({t:'hello',pid,name});
+    const c=(st&&st.code)||wantCode||hashCode();if(c&&name)send({t:'join',code:c,name})};
+  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(er){return}
+    if(m.t==='room'){st=m.room;wantCode=null;if(location.hash.slice(1)!==st.code)history.replaceState(null,'','#'+st.code);showGame();render()}
+    else if(m.t==='error'){toast(m.msg);if(m.badCode){st=null;history.replaceState(null,'',location.pathname);showLobby()}}
+    else if(m.t==='left'){st=null;history.replaceState(null,'',location.pathname);showLobby()}};
+  ws.onclose=()=>{connected=false;$('#conn').textContent='Connexion perdue, reconnexion…';$('#conn').classList.remove('hide');setTimeout(connect,1500)};
+}
+setInterval(()=>send({t:'ping'}),25000);
+
+function showGame(){$('#lobby').classList.add('hide');$('#game').classList.remove('hide')}
+function showLobby(){$('#game').classList.add('hide');$('#lobby').classList.remove('hide');$('#ov').classList.add('hide')}
+
+// ---------- salon ----------
+$('#create').addEventListener('submit',e=>{
+  e.preventDefault();if(needName())return;
+  const mode=document.querySelector('input[name=mode]:checked').value;
+  send({t:'create',name,mode,target:+$('#target').value,opts:{monter:$('#optMonter').checked,tasa:$('#optTasa').checked}});
+});
+$('#joinF').addEventListener('submit',e=>{
+  e.preventDefault();if(needName())return;
+  const c=$('#codeIn').value.trim().toUpperCase();
+  if(!/^[A-Z0-9]{5}$/.test(c)){toast('Le code fait 5 caractères.');return}
+  wantCode=c;send({t:'join',code:c,name});
+});
+$('#codeIn').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'')});
+$('#leave').addEventListener('click',()=>send({t:'leave'}));
+$('#copy').addEventListener('click',async()=>{
+  const url=location.origin+location.pathname+'#'+st.code;
+  try{await navigator.clipboard.writeText(url);toast('Lien copié : envoie-le à tes amis !')}catch(e){toast('Lien : '+url)}
+});
+
+// ---------- rendu ----------
+const POS=['bot','right','top','left'];
+function lastBid(i){
+  if(st.phase!=='bid')return null;
+  const b=[...st.bids].reverse().find(x=>x.seat===i);if(!b)return null;
+  if(b.k==='pass')return{t:'Passe'};if(b.k==='contre')return{t:'Contre !'};if(b.k==='surcontre')return{t:'Surcontre !'};
+  if(b.k==='take')return{t:'Prend '+SYM[b.suit],red:b.suit==='H'||b.suit==='D'};
+  return{t:bidLabel(b),red:b.suit==='H'||b.suit==='D'};
+}
+function render(){
+  if(!st)return;
+  const ms=st.you,base=ms>=0?ms:0,host=st.isHost,lobby=st.status==='lobby';
+  const pos=i=>POS[(i-base+4)%4];
+  $('#gTitle').textContent=(MODES[st.mode]?.label||'')+' · '+st.target+' pts';
+  $('#codeTxt').textContent=st.code;
+  const myT=base%2;
+  $('#score').innerHTML=lobby?'':[myT,1-myT].map(tm=>`<div><small>${ms>=0?(tm===myT?'Nous':'Eux'):esc(teamName(st,tm))}</small><b>${st.scores[tm]}</b></div>`).join('');
+  for(let i=0;i<4;i++){
+    const el=document.querySelector(`.seat[data-p="${pos(i)}"]`),x=st.seats[i];
+    const turn=st.status==='playing'&&st.turn===i&&(st.phase==='bid'||st.phase==='play');
+    let h=`<div class="plate ${turn?'turn':''} ${x&&!x.on?'off':''}"><span>${x?esc(x.name):'Place libre'}${i===ms?' (toi)':''}</span>${x&&x.bot?'<span class="tag">robot</span>':''}${x&&!x.on?'<span class="tag off">absent</span>':''}${st.status==='playing'&&st.dealer===i?'<span class="tag">donne</span>':''}${st.contract&&st.contract.seat===i&&st.phase!=='bid'?'<span class="tag">preneur</span>':''}</div>`;
+    if(st.status==='playing'&&i!==ms&&st.hands)h+=`<div class="mini">${Array.from({length:cnt(st.hands[i])},backHTML).join('')}</div>`;
+    const lb=st.status==='playing'&&lastBid(i);if(lb)h+=`<span class="bubble ${lb.red?'red':''}">${esc(lb.t)}</span>`;
+    if(st.ann&&st.ann[i]&&st.ann[i].length&&st.phase!=='bid')h+=`<span class="ann">${esc(st.ann[i].map(annLabel).join(', '))}</span>`;
+    const b=[];
+    if(!x&&(ms<0||lobby))b.push(`<button class="gold" data-sit="${i}">${ms>=0?'Changer de place':'S\'asseoir'}</button>`);
+    if(!x&&host&&lobby)b.push(`<button data-bot="${i}">+ Robot</button>`);
+    if(x&&x.bot&&ms<0&&!lobby)b.push(`<button class="gold" data-sit="${i}">Prendre la place</button>`);
+    if(x&&host&&i!==ms&&!x.bot&&(!lobby||!x.on))b.push(`<button data-tobot="${i}">Remplacer par un robot</button>`);
+    if(x&&host&&lobby&&i!==ms)b.push(`<button data-free="${i}">Retirer</button>`);
+    if(b.length)h+=`<div class="sbtn">${b.join('')}</div>`;
+    el.innerHTML=h;
+  }
+  renderMid(pos,lobby);renderHand(ms);renderActions(ms,host,lobby);
+  $('#log').innerHTML=(st.log||[]).slice().reverse().map(m=>`<li>${esc(m)}</li>`).join('')||'<li class="muted">La partie n\'a pas commencé.</li>';
+  const mg=$('#msgs'),stick=mg.scrollTop+mg.clientHeight>=mg.scrollHeight-20;
+  mg.innerHTML=st.chat.map(m=>`<div><b>${esc(m.name)}</b>${esc(m.text)}</div>`).join('')||'<span class="muted">Pas encore de message.</span>';
+  if(stick)mg.scrollTop=1e6;
+  renderOverlay(ms,host);
+}
+function renderMid(pos,lobby){
+  const m=$('#mid');
+  if(lobby){const n=st.seats.filter(Boolean).length;m.innerHTML=`<div class="center-note"><p>Code du salon</p><div class="bigcode">${esc(st.code)}</div><p>${n<4?`En attente de joueurs (${n}/4)`:'Tout le monde est assis !'}</p><p style="color:#cfe3d5;font-weight:400">Face à face = même équipe</p></div>`;return}
+  let h='';
+  if(st.contract&&st.phase!=='bid'){const c=st.contract;h+=`<div class="contract">Atout <b>${c.suit.length===1?SYM[c.suit]+' '+SNAME[c.suit]:SNAME[c.suit]}</b>${c.value?`<br>${c.value===250?'Capot':c.value}${c.mult===2?' contré':c.mult===4?' surcontré':''}`:''}<br>${esc(seatName(st,c.seat))}</div>`}
+  if(st.lastTrick&&st.phase==='play')h+=`<div class="lastt">Dernier pli<div class="row2">${st.lastTrick.cards.map(x=>cardHTML(x.card,'','tabindex="-1"')).join('')}</div></div>`;
+  if(st.phase==='bid'&&st.turned){h+=`<div class="center-note">${cardHTML(st.turned,'','tabindex="-1"')}<p>${st.bidRound===1?'1er tour : on prend à '+SNAME[s(st.turned)]+' ?':'2e tour : choix d\'une autre couleur'}</p></div>`}
+  else if(st.phase==='bid')h+=`<div class="center-note"><p>Enchères</p>${st.high?`<p class="bubble ${st.high.suit==='H'||st.high.suit==='D'?'red':''}">${esc(bidLabel(st.high))}${st.mult===2?' · contré':''}</p>`:''}</div>`;
+  else{
+    const tr=st.trick||[];
+    const wi=st.phase==='collect'&&tr.length===4?winnerIdx(tr,st.contract.suit):-1;
+    h+=`<div class="trick">${tr.map((x,k)=>cardHTML(x.card,'p-'+pos(x.seat)+(k===wi?' win':''),'tabindex="-1"')).join('')}</div>`;
+  }
+  m.innerHTML=h;
+}
+function renderHand(ms){
+  const el=$('#hand');
+  if(ms<0||st.status!=='playing'||!st.hands||typeof st.hands[ms]==='number'){el.innerHTML=ms<0&&st.status==='playing'?'<p class="muted">Tu regardes la partie.</p>':'';return}
+  const t=st.contract?st.contract.suit:null,mine=st.phase==='play'&&st.turn===ms;
+  const L=mine?legal(st.hands[ms],st.trick,t,ms,st.opts.monter):[];
+  el.innerHTML=sortHand(st.hands[ms],t).map(c=>cardHTML(c,(mine?(L.includes(c)?'ok':'no'):'')+(t&&t.length===1&&s(c)===t?' tr':''),mine&&!L.includes(c)?'aria-disabled="true"':'')).join('');
+}
+function renderActions(ms,host,lobby){
+  const el=$('#actions');let h='';
+  if(lobby){
+    const full=st.seats.every(Boolean);
+    if(host)h=`<p>${full?'Le salon est complet.':'Donne le code à tes amis, ou complète avec des robots.'}</p><div class="btns">${!full?'<button data-fill>Remplir avec des robots</button>':''}<button class="gold" data-start ${full?'':'disabled'}>Lancer la partie</button></div>`;
+    else h=`<p>${ms<0?'Choisis une place libre pour t\'asseoir.':'En attente du lancement par '+esc(st.hostName||'l\'hôte')+'.'}</p>`;
+    el.innerHTML=h;return;
+  }
+  if(st.status!=='playing'){el.innerHTML='';return}
+  const turnName=esc(seatName(st,st.turn));
+  if(st.phase==='bid'){
+    if(st.turn!==ms)h=`<p>${turnName} réfléchit…</p>`;
+    else if(!MODES[st.mode].contree){
+      const ts=s(st.turned),su=st.bidRound===1?[ts]:SUITS.filter(x=>x!==ts);
+      h=`<p>À toi de parler ${st.bidRound===1?'(1er tour)':'(2e tour)'}</p><div class="btns">${su.map(x=>`<button class="suit ${x==='H'||x==='D'?'red':''}" data-take="${x}" aria-label="Prendre à ${SNAME[x]}">Prendre ${SYM[x]}</button>`).join('')}<button class="ghost" data-pass>Passer</button></div>`;
+    }else{
+      const hi=st.high,min=hi?hi.value+10:80;
+      const vals=[];for(let v=min;v<=160;v+=10)vals.push(v);if(!hi||hi.value<250)vals.push(250);
+      if(!vals.includes(selVal))selVal=vals[0];
+      const canBid=st.mult===1&&vals.length,canC=hi&&st.mult===1&&hi.seat%2!==ms%2,canS=hi&&st.mult===2&&hi.seat%2===ms%2;
+      const suits=SUITS.concat(st.opts.tasa?['TA','SA']:[]);
+      h=`<p>À toi de parler${hi?' — enchère actuelle : '+esc(bidLabel(hi))+(st.mult===2?' (contrée)':''):''}</p>`;
+      if(canBid)h+=`<div class="btns" role="group" aria-label="Valeur">${vals.map(v=>`<button class="val ${v===selVal?'sel':''}" data-val="${v}">${v===250?'Capot':v}</button>`).join('')}</div><div class="btns">${suits.map(x=>`<button class="suit ${x==='H'||x==='D'?'red':''}" data-bid="${x}" aria-label="Annoncer ${SNAME[x]}">${x.length===1?SYM[x]:x}</button>`).join('')}</div>`;
+      h+=`<div class="btns"><button class="ghost" data-pass>Passer</button>${canC?'<button class="gold" data-contre>Contrer</button>':''}${canS?'<button class="gold" data-surcontre>Surcontrer</button>':''}</div>`;
+    }
+  }else if(st.phase==='play')h=st.turn===ms?'<p>À toi de jouer : les cartes jouables sont mises en avant.</p>':`<p>${turnName} joue…</p>`;
+  else if(st.phase==='collect')h='<p>Pli ramassé…</p>';
+  el.innerHTML=h;
+}
+function renderOverlay(ms,host){
+  const ov=$('#ov');
+  if(!(st.status==='playing'&&(st.phase==='end'||st.phase==='over')&&st.summary)){ov.classList.add('hide');return}
+  const S=st.summary,c=S.contract,T=[0,1];
+  const rows=[['Plis gagnés',S.tricks],['Points des plis',S.card],['Belote-rebelote',S.bel]];
+  if(st.hasAnn)rows.push(['Annonces',S.ann]);
+  const ttl=st.phase==='over'?(ms>=0?(st.winner===ms%2?'Victoire !':'Défaite…'):'Partie terminée'):S.verdict;
+  let h=`<h2>${esc(ttl)}</h2><p class="muted">${esc(S.verdict)} · contrat ${c.value?esc(bidLabel(c)):'à '+esc(SNAME[c.suit])} pour ${esc(seatName(st,c.seat))}</p>
+  <table><tr><th></th>${T.map(t=>`<th>${esc(teamName(st,t))}</th>`).join('')}</tr>
+  ${rows.map(([l,v])=>`<tr><td>${l}</td>${T.map(t=>`<td>${v[t]}</td>`).join('')}</tr>`).join('')}
+  <tr class="tot"><td>Marqué</td>${T.map(t=>`<td>+${S.d[t]}</td>`).join('')}</tr>
+  <tr class="tot"><td>Score</td>${T.map(t=>`<td>${st.scores[t]}</td>`).join('')}</tr></table>`;
+  if(st.reserve)h+=`<p class="muted">En réserve (litige) : ${st.reserve} points.</p>`;
+  if(st.phase==='end')h+=ms>=0?`<div class="btns"><button class="gold" data-next>Donne suivante</button></div><p class="muted" style="font-size:14px">La donne suivante part toute seule dans quelques secondes.</p>`:'';
+  else h+=`<div class="btns">${host?'<button class="gold" data-replay>Nouvelle partie</button>':''}<button class="ghost" data-leave>Quitter le salon</button></div>`;
+  $('#ovBox').innerHTML=h;ov.classList.remove('hide');
+}
+
+// ---------- clics ----------
+$('#game').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!st)return;const d=b.dataset;
+  if(d.c&&b.closest('#hand')){if(b.classList.contains('ok'))send({t:'act',a:{k:'play',card:d.c}});return}
+  if(d.sit!==undefined){if(!needName())send({t:'sit',seat:+d.sit});return}
+  if(d.bot!==undefined)return send({t:'bot',seat:+d.bot});
+  if(d.tobot!==undefined)return send({t:'tobot',seat:+d.tobot});
+  if(d.free!==undefined)return send({t:'free',seat:+d.free});
+  if(d.fill!==undefined)return send({t:'fill'});
+  if(d.start!==undefined)return send({t:'start'});
+  if(d.take)return send({t:'act',a:{k:'take',suit:d.take}});
+  if(d.pass!==undefined)return send({t:'act',a:{k:'pass'}});
+  if(d.val){selVal=+d.val;renderActions(st.you,st.isHost,false);return}
+  if(d.bid)return send({t:'act',a:{k:'bid',value:selVal,suit:d.bid}});
+  if(d.contre!==undefined)return send({t:'act',a:{k:'contre'}});
+  if(d.surcontre!==undefined)return send({t:'act',a:{k:'surcontre'}});
+});
+$('#ov').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.next!==undefined)send({t:'next'});
+  if(d.replay!==undefined)send({t:'replay'});
+  if(d.leave!==undefined)send({t:'leave'});
+});
+$('#chatF').addEventListener('submit',e=>{e.preventDefault();const i=$('#chatI'),text=i.value.trim();if(!text)return;send({t:'chat',text});i.value=''});
+
+// lien d'invitation : #CODE
+const hc=hashCode();if(hc){$('#codeIn').value=hc;if(!name){toast('Choisis un pseudo, puis clique sur Rejoindre.');$('#pseudo').focus()}}
+connect();
+}
+</script>
+</body>
+</html>
