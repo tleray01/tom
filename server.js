@@ -52,6 +52,7 @@ function view(room, pid) {
   v.seats = st.seats.map(x => x && { name: x.name, bot: !!x.bot, on: !!x.bot || online(room, x.pid) });
   if (st.hands) v.hands = st.hands.map((h, i) => (i === you ? h : h.length));
   delete v.deck; delete v.played; delete v.host;
+  v.belote = st.belote && st.belote.n ? { seat: st.belote.seat, n: st.belote.n } : null;
   v.hasAnn = !!st.ann;
   v.ann = st.annShown ? st.ann : null;
   v.you = you; v.isHost = isHost(room, pid); v.code = room.code; v.chat = room.chat;
@@ -67,9 +68,14 @@ function schedule(room) {
   const st = room.st;
   if (st.status !== 'playing') return;
   let d = 0, fn = null;
-  if (st.phase === 'collect') { d = 1500; fn = () => E.collect(st); }
+  if (st.phase === 'collect') { d = 1700; fn = () => E.collect(st); }
   else if (st.phase === 'end') { d = 15000; fn = () => E.deal(st); }
-  else if ((st.phase === 'bid' || st.phase === 'play') && st.seats[st.turn] && st.seats[st.turn].bot) { d = st.phase === 'bid' ? 900 : 750; fn = () => E.botAct(st); }
+  else if ((st.phase === 'bid' || st.phase === 'play') && st.seats[st.turn] && st.seats[st.turn].bot) {
+    d = st.phase === 'bid' ? 1000 : 850;
+    if (st.phase === 'bid' && !st.bids.length) d = 3000;                    // laisser la distribution s'animer
+    if (st.phase === 'play' && !st.trickNo && !st.trick.length) d = 1800;  // tri de la main / fin de donne
+    fn = () => E.botAct(st);
+  }
   if (fn) room.timer = setTimeout(() => { fn(); changed(room); }, d);
 }
 function changed(room) { room.touched = Date.now(); broadcast(room); schedule(room); }
