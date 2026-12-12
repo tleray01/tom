@@ -79,7 +79,7 @@ function findAnnonces(hand){
 function annLabel(a){
   if(a.k==='carre')return'carré de '+({J:'valets','9':'neufs',A:'as',T:'dix',K:'rois',Q:'dames'}[a.rank]);
   const n=a.len>=5?'cent':a.len===4?'cinquante':'tierce';
-  return n+' au '+RNAME[RANKS[a.hi]]+' '+SYM[a.suit];
+  return n+' '+({A:"à l'as",K:'au roi',Q:'à la dame',J:'au valet',T:'au dix','9':'au neuf','8':'au huit'}[RANKS[a.hi]])+' '+SYM[a.suit];
 }
 function annScore(a,t){return a.v*1000+(a.k==='carre'?500+'QKTA9J'.indexOf(a.rank)*10:a.hi*10+(a.suit===t?5:0))}
 function annResult(st){
@@ -98,7 +98,7 @@ function bidLabel(b){return(b.value===250?'Capot':b.value)+' '+(b.suit.length===
 function log(st,m){st.log=(st.log||[]).concat([m]).slice(-16)}
 function deal(st){
   const d=shuffle(DECK);
-  st.dealer=((st.dealer??3)+1)%4; st.handNo=(st.handNo||0)+1;
+  st.dealer=((st.dealer??3)+1)%4; st.handNo=(st.handNo||0)+1; st.dealSeq=(st.dealSeq||0)+1;
   Object.assign(st,{hands:[[],[],[],[]],trick:[],lastTrick:null,tricks:[0,0],cpts:[0,0],contract:null,bids:[],belote:null,ann:null,annShown:false,played:[],trickNo:0,high:null,mult:1,passes:0,summary:null,turned:null,deck:[],bidRound:1});
   const first=(st.dealer+1)%4, n=MODES[st.mode].contree?8:5;
   for(let i=0;i<4;i++)st.hands[(first+i)%4]=d.splice(0,n);
