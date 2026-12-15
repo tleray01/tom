@@ -109,8 +109,15 @@ details.rules li{margin:4px 0}
 @keyframes say{0%{opacity:0;scale:.4}10%{opacity:1;scale:1.12}18%{scale:1}82%{opacity:1}100%{opacity:0;scale:.9}}
 
 .hud{position:absolute;z-index:450;font-size:13px;line-height:1.25}
-#contract{left:10px;top:10px;background:rgba(0,0,0,.35);border-radius:12px;padding:6px 12px}
+#contract{left:10px;top:10px;background:rgba(0,0,0,.4);border-radius:14px;padding:8px 12px;min-width:150px;display:grid;gap:6px}
+#contract .sc{display:grid;grid-template-columns:auto auto;gap:2px 12px;align-items:baseline}
+#contract .sc span{font-weight:700;opacity:.85}
+#contract .sc b{font-size:26px;text-align:end}
+#contract .sc .me{color:var(--gold)}
+#contract .ct{border-top:1px solid rgba(255,255,255,.2);padding-top:6px}
+#contract .live{font-size:12px;opacity:.85}
 #contract b{font-family:"Bree Serif",Georgia,serif;font-size:20px;font-weight:400;display:flex;align-items:center;gap:6px}
+#contract .sc b{display:block}
 #contract svg{width:20px;height:20px}
 #last{right:10px;top:10px;background:rgba(0,0,0,.35);border-radius:12px;padding:6px 8px 8px;text-align:center;font-weight:700}
 #last .lc{display:flex;gap:4px;margin-top:4px}
@@ -180,7 +187,7 @@ details.rules li{margin:4px 0}
       <details class="rules">
         <summary>Règles appliquées</summary>
         <ul>
-          <li>Deux équipes : les joueurs assis face à face jouent ensemble. On joue dans le sens inverse des aiguilles d'une montre.</li>
+          <li>Deux équipes : les joueurs assis face à face jouent ensemble. On distribue et on joue dans le sens des aiguilles d'une montre.</li>
           <li>Il faut fournir la couleur demandée. Sans elle, on doit couper, sauf si le partenaire est maître du pli. Si un adversaire a déjà coupé, on doit surcouper quand on le peut.</li>
           <li>Belote-rebelote (roi et dame d'atout) : 20 points, annoncés quand on joue la carte.</li>
           <li>Annonces (modes avec annonces) : tierce 20, cinquante 50, cent 100, carré de valets 200, de neufs 150, d'as, de dix, de rois ou de dames 100. Montrées après le premier pli ; seule l'équipe qui a la meilleure annonce marque.</li>
@@ -296,7 +303,7 @@ $('#copy').addEventListener('click',async()=>{
 //  Table : géométrie, cartes persistantes, animations
 // =====================================================================
 const stage=$('#stage'),cardsL=$('#cards');
-const POS=['bot','right','top','left'];
+const POS=['bot','left','top','right']; // sens des aiguilles d'une montre
 let G={};
 const handMap=new Map();          // carte -> élément (ma main)
 const trickMap=new Map();         // carte -> élément (pli en cours)
@@ -495,9 +502,16 @@ function events(){
 
 // ---------- infos (contrat, dernier pli, centre) ----------
 function renderHud(){
-  const c=st.contract,show=st.status==='playing'&&c&&st.phase!=='bid';
-  $('#contract').innerHTML=show?`Atout<b>${c.suit.length===1?suitIcon(c.suit)+SNAME[c.suit]:SNAME[c.suit]}</b>${c.value?(c.value===250?'Capot':c.value)+(c.mult===2?' · contré':c.mult===4?' · surcontré':''):''}<div>par ${esc(seatName(st,c.seat))}</div>`:'';
-  $('#contract').classList.toggle('hide',!show);
+  const c=st.contract,playing=st.status==='playing',showC=playing&&c&&st.phase!=='bid';
+  const ms=st.you,myT=base()%2,T=[myT,1-myT];
+  let h='';
+  if(playing){
+    h+=`<div class="sc">${T.map(t=>`<span class="${ms>=0&&t===myT?'me':''}">${ms>=0?(t===myT?'Nous':'Eux'):esc(teamName(st,t))}</span><b class="${ms>=0&&t===myT?'me':''}">${st.scores[t]}</b>`).join('')}</div><div class="live">Partie en ${st.target}${st.reserve?' · réserve '+st.reserve:''}</div>`;
+    if(showC&&st.cpts&&st.phase!=='end'&&st.phase!=='over')h+=`<div class="live">Cette donne : ${T.map(t=>st.cpts[t]).join(' – ')} pts</div>`;
+    if(showC)h+=`<div class="ct">Atout<b>${c.suit.length===1?suitIcon(c.suit)+SNAME[c.suit]:SNAME[c.suit]}</b>${c.value?(c.value===250?'Capot':c.value)+(c.mult===2?' · contré':c.mult===4?' · surcontré':''):''}<div>par ${esc(seatName(st,c.seat))}</div></div>`;
+  }
+  $('#contract').innerHTML=h;
+  $('#contract').classList.toggle('hide',!playing);
   const lt=st.lastTrick,showL=st.status==='playing'&&lt&&st.phase!=='bid';
   $('#last').classList.toggle('hide',!showL);
   if(showL){
@@ -542,7 +556,7 @@ function renderSide(){
   const ms=st.you,myT=base()%2,lobby=st.status==='lobby';
   $('#gTitle').textContent=(MODES[st.mode]?.label||'')+' · '+st.target+' pts';
   $('#codeTxt').textContent=st.code;
-  $('#score').innerHTML=lobby?'':[myT,1-myT].map(tm=>`<div><small>${ms>=0?(tm===myT?'Nous':'Eux'):esc(teamName(st,tm))}</small><b>${st.scores[tm]}</b></div>`).join('');
+  $('#score').innerHTML='';
   $('#log').innerHTML=(st.log||[]).slice().reverse().map(m=>`<li>${esc(m)}</li>`).join('')||'<li class="muted">La partie n\'a pas commencé.</li>';
   const mg=$('#msgs'),stick=mg.scrollTop+mg.clientHeight>=mg.scrollHeight-20;
   mg.innerHTML=st.chat.map(m=>`<div><b>${esc(m.name)}</b>${esc(m.text)}</div>`).join('')||'<span class="muted">Pas encore de message.</span>';
